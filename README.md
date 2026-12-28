@@ -1,4 +1,10 @@
 # +--[simple prompt storage]--+
+
+> **Deprecated.** This project is no longer maintained and the hosted API
+> (`api.cruzluna.dev`) has been retired. [sps.cruzluna.dev](https://sps.cruzluna.dev)
+> stays up as a static, read-only archive. The server code is kept for reference
+> and can still be self-hosted.
+
 `sps` is a full-stack application designed for storing, versioning, and managing prompts. It consists of a Rust-based backend API and a React-based frontend.
 
 ## Table of Contents

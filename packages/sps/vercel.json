@@ -1,0 +1,20 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"redirects": [
+		{
+			"source": "/dashboard/:path*",
+			"destination": "/prompts",
+			"permanent": false
+		},
+		{
+			"source": "/dashboard",
+			"destination": "/prompts",
+			"permanent": false
+		},
+		{
+			"source": "/docs",
+			"destination": "/docs/getting-started",
+			"permanent": false
+		}
+	]
+}

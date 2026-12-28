@@ -133,7 +133,8 @@ export default function ApiIndexPage() {
 				<h4 className="font-tech font-semibold mb-2">Base URLs</h4>
 				<div className="font-tech text-sm space-y-1">
 					<div>
-						<strong>Production:</strong> <code>https://api.cruzluna.dev</code>
+						<strong>Production:</strong> <code>https://api.cruzluna.dev</code>{" "}
+						(shut down)
 					</div>
 					<div>
 						<strong>Local:</strong> <code>http://localhost:8080</code>

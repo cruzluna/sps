@@ -1,21 +1,14 @@
 import { useLoaderData, Link } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
-import { getPrompt } from "~/.server/system-prompt";
+import { prompts } from "~/.server/prompts";
 import { copyToClipboard } from "~/lib/utils";
 
-export async function loader({ params }: LoaderFunctionArgs) {
-	const { id } = params;
-	if (!id) {
-		throw new Response("Prompt ID is required", { status: 400 });
-	}
-
-	try {
-		const prompt = await getPrompt(id);
-		return { prompt };
-	} catch (error) {
-		console.error("Failed to load getPrompt: ", error);
+export function loader({ params }: LoaderFunctionArgs) {
+	const prompt = prompts.find((p) => p.id === params.id);
+	if (!prompt) {
 		throw new Response("Prompt not found", { status: 404 });
 	}
+	return { prompt };
 }
 
 function formatDate(timestamp: number): string {
