@@ -4,14 +4,6 @@ export default function OpenApiSpecPage() {
 	return (
 		<div className="font-tech">
 			<h1 className="font-tech">OpenAPI Specification</h1>
-			<a
-				href="https://api.cruzluna.dev/swagger-ui"
-				className="font-tech"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				{`>>`} https://api.cruzluna.dev/swagger-ui
-			</a>
 			<div className="max-w-4xl">
 				<SyntaxHighlighter language="yaml" className="font-tech">
 					{`openapi: 3.1.0

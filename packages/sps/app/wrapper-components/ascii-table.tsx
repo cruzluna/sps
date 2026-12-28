@@ -6,15 +6,12 @@ import {
 	AsciiCardContent,
 	AsciiCardFooter,
 } from "~/components/ui/ascii-card";
-import type {
-	Prompt,
-	PromptListResponse,
-} from "system-prompt-storage/resources/prompts";
+import type { Prompt } from "~/types/prompts";
 import { Link } from "react-router";
 import { copyToClipboard } from "~/lib/utils";
 
 interface AsciiTableProps {
-	prompts?: PromptListResponse;
+	prompts?: Prompt[];
 }
 
 export default function AsciiTable({ prompts }: AsciiTableProps) {
@@ -97,7 +94,7 @@ export default function AsciiTable({ prompts }: AsciiTableProps) {
 									<div className="flex gap-1">
 										<span>v{prompt.version}</span>
 										<span>
-											{new Date(prompt.created_at * 1000).toLocaleDateString()}
+											{new Date(prompt.created_at * 1000).toISOString().split("T")[0]}
 										</span>
 									</div>
 								</div>

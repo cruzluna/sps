@@ -15,7 +15,6 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { useState } from "react";
 
@@ -97,14 +96,6 @@ function Navigation() {
 								Docs
 							</Link>
 						</NavigationMenuItem>
-						<NavigationMenuItem>
-							<Link
-								to="/dashboard"
-								className="font-tech text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white px-4 py-2"
-							>
-								Dashboard
-							</Link>
-						</NavigationMenuItem>
 					</NavigationMenuList>
 				</NavigationMenu>
 
@@ -148,13 +139,6 @@ function Navigation() {
 					>
 						Prompts
 					</Link>
-					<Link
-						to="/dashboard"
-						className="block font-tech text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
-						onClick={() => setIsMobileMenuOpen(false)}
-					>
-						Dashboard
-					</Link>
 					<div className="space-y-1">
 						<div className="px-4 py-2 font-tech font-medium text-gray-900 dark:text-gray-100">
 							+--[ DOCS ]--+
@@ -197,6 +181,15 @@ function Navigation() {
 	);
 }
 
+function ArchiveNotice() {
+	return (
+		<p className="border-b border-gray-200 dark:border-gray-700 px-4 py-2 text-sm text-center font-tech text-gray-600 dark:text-gray-300">
+			This project is deprecated. The API has been shut down and the site is a
+			read-only archive.
+		</p>
+	);
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="en">
@@ -217,7 +210,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 					</div>
 				</div>
 				<div className="pt-14 md:pt-14">
-					<div className="md:pt-0 pt-10">{children}</div>
+					<div className="md:pt-0 pt-10">
+						<ArchiveNotice />
+						{children}
+					</div>
 				</div>
 				<ScrollRestoration />
 				<Scripts />
@@ -227,13 +223,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	);
 }
 
-const queryClient = new QueryClient();
 export default function App() {
-	return (
-		<QueryClientProvider client={queryClient}>
-			<Outlet />
-		</QueryClientProvider>
-	);
+	return <Outlet />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

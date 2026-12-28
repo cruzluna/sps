@@ -1,72 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import type { Route } from "./+types/prompts";
 import AsciiTable from "~/wrapper-components/ascii-table";
-import type { Prompt } from "system-prompt-storage/resources/prompts";
-import { useFetcher } from "react-router";
+import { categories, prompts } from "~/.server/prompts";
 
 const ITEMS_PER_PAGE = 12;
 
-export async function loader({ request }: Route.LoaderArgs) {
-	const { getPrompts, getPromptCategories } = await import(
-		"~/.server/system-prompt"
-	);
-
-	const [prompts, categories] = await Promise.all([
-		getPrompts({
-			limit: ITEMS_PER_PAGE,
-			offset: 0,
-		}),
-		getPromptCategories(),
-	]);
-
+export function loader() {
 	return { prompts, categories };
 }
 
 export default function Prompts({ loaderData }: Route.ComponentProps) {
-	const [prompts, setPrompts] = useState<Prompt[]>(loaderData.prompts);
 	const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-	const fetcher = useFetcher<Prompt[]>();
-	const [hasMore, setHasMore] = useState(true);
+	const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 	const observerTarget = useRef<HTMLDivElement>(null);
 
-	useEffect(() => {
-		if (fetcher.data && Array.isArray(fetcher.data)) {
-			if (fetcher.data.length === 0) {
-				setHasMore(false);
-			} else {
-				setPrompts((prev) => [...prev, ...(fetcher.data ?? [])]);
-			}
-		}
-	}, [fetcher.data]);
-
-	function loadMore() {
-		const params = new URLSearchParams({
-			offset: prompts.length.toString(),
-			limit: ITEMS_PER_PAGE.toString(),
-		});
-
-		if (selectedCategory) {
-			params.set("category", selectedCategory);
-		}
-
-		fetcher.load(`/api/prompts?${params.toString()}`);
-	}
+	const matching = selectedCategory
+		? loaderData.prompts.filter(
+				(p) => p.metadata?.category === selectedCategory,
+			)
+		: loaderData.prompts;
+	const hasMore = visibleCount < matching.length;
 
 	function handleCategoryChange(category: string | null) {
 		setSelectedCategory(category);
-		setPrompts([]);
-		setHasMore(true);
-
-		const params = new URLSearchParams({
-			offset: "0",
-			limit: ITEMS_PER_PAGE.toString(),
-		});
-
-		if (category) {
-			params.set("category", category);
-		}
-
-		fetcher.load(`/api/prompts?${params.toString()}`);
+		setVisibleCount(ITEMS_PER_PAGE);
 	}
 
 	function scrollToTop() {
@@ -74,23 +31,21 @@ export default function Prompts({ loaderData }: Route.ComponentProps) {
 	}
 
 	useEffect(() => {
+		if (!hasMore || !observerTarget.current) return;
+
 		const observer = new IntersectionObserver(
 			(entries) => {
-				if (entries[0].isIntersecting && fetcher.state === "idle" && hasMore) {
-					loadMore();
+				if (entries[0].isIntersecting) {
+					setVisibleCount((count) => count + ITEMS_PER_PAGE);
 				}
 			},
 			{ threshold: 1.0 },
 		);
-
-		if (observerTarget.current) {
-			observer.observe(observerTarget.current);
-		}
+		observer.observe(observerTarget.current);
 
 		return () => observer.disconnect();
-	}, [prompts.length, fetcher.state, hasMore]);
-
-	const isLoading = fetcher.state === "loading";
+		// Re-observe after each page so a still-visible target loads the next one.
+	}, [visibleCount, hasMore, selectedCategory]);
 
 	return (
 		<div className="space-y-4 contain-layout">
@@ -134,13 +89,10 @@ export default function Prompts({ loaderData }: Route.ComponentProps) {
 			</div>
 
 			<div className="transform-gpu will-change-auto">
-				<AsciiTable prompts={prompts} />
+				<AsciiTable prompts={matching.slice(0, visibleCount)} />
 			</div>
 			<div ref={observerTarget} className="h-4">
-				{isLoading && (
-					<div className="text-center font-tech">Loading more prompts...</div>
-				)}
-				{!hasMore && !isLoading && (
+				{!hasMore && (
 					<div className="text-center font-tech text-gray-500 dark:text-gray-400 py-4">
 						<div className="ascii-border-simple">
 							<div className="p-4">
